@@ -1,211 +1,103 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>Conservation stampede</title>
-<meta name="claude:search" content="A prototype of an 8-bit pixel-art animal stampede that runs across a banner or the whole page, like the reward animation in a geography quiz game. On land a bat, frog, tortoise, panther and ferret cross the screen; at sea fish, a shark, a turtle and jellyfish swim across, and sometimes a rare endangered kakapo or vaquita appears. Controls pick banner or full-page mode, herd size and whether it plays on page load. Respects the reduced-motion setting. Meant as a test for a course page.">
-<meta name="claude:viewport-fit-sides" content="cover">
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Conservation stampede banner</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Press+Start+2P&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
-/* Layout: a mock course page. A night-sky banner on top holds the herd, controls sit under it, lesson text follows. */
-:root {
-  --bg: #f4f6f5;
-  --surface: #ffffff;
-  --fg: #1f2d27;
-  --muted: #5b6b63;
-  --line: #d5ddd9;
-  --accent: #1b6b45;
-  --accent-fg: #ffffff;
-  --focus: #b45309;
-  --sky-top: #121a3a;
-  --sky-bot: #3b2c63;
-  --ground: #1d3b2c;
-  --ground-edge: #55a35f;
-  --star: #f2f0c8;
-  --sea-top: #0b3a5c;
-  --sea-bot: #1d7a96;
-  --sand: #c9b27a;
-  --sand-edge: #e6d49a;
-  --gold: #ffd24a;
-  --font-display: "Press Start 2P", ui-monospace, "Courier New", monospace;
-  --font-body: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0f1613; --surface: #17211c; --fg: #e5ede9; --muted: #98a9a0;
-    --line: #2a3a32; --accent: #6fcf97; --accent-fg: #0b1a12; --focus: #fbbf24;
-    color-scheme: dark;
+  :root {
+    --fg: #1f2d27;
+    --sky-top: #121a3a;
+    --sky-bot: #3b2c63;
+    --ground: #1d3b2c;
+    --ground-edge: #55a35f;
+    --star: #f2f0c8;
+    --sea-top: #0b3a5c;
+    --sea-bot: #1d7a96;
+    --sand: #c9b27a;
+    --sand-edge: #e6d49a;
+    --gold: #ffd24a;
+    --font-display: "Press Start 2P", ui-monospace, "Courier New", monospace;
   }
-}
-:root[data-theme="dark"] {
-  --bg: #0f1613; --surface: #17211c; --fg: #e5ede9; --muted: #98a9a0;
-  --line: #2a3a32; --accent: #6fcf97; --accent-fg: #0b1a12; --focus: #fbbf24;
-  color-scheme: dark;
-}
-* { box-sizing: border-box; }
-body {
-  background: var(--bg); color: var(--fg);
-  font-family: var(--font-body); font-size: 16px; line-height: 1.6;
-  padding-block: 24px 56px;
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
-}
-.wrap { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
-.course { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0; }
-h1 { font-family: var(--font-display); font-size: clamp(16px, 4.4vw, 22px); line-height: 1.5; margin: 4px 0 0; text-wrap: balance; font-weight: 400; }
-:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-
-/* The stage */
-.stage {
-  position: relative; height: 220px; overflow: hidden;
-  border: 3px solid var(--fg);
-  background:
-    radial-gradient(var(--star) 1px, transparent 1.5px) 0 0 / 97px 71px,
-    radial-gradient(var(--star) 1px, transparent 1.5px) 40px 30px / 131px 89px,
-    linear-gradient(var(--sky-top), var(--sky-bot));
-  image-rendering: pixelated;
-}
-.stage::after {
-  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 44px;
-  background: var(--ground); border-top: 6px solid var(--ground-edge);
-  box-shadow: inset 0 8px 0 rgba(0,0,0,.18);
-}
-.herd { position: absolute; pointer-events: none; image-rendering: pixelated; z-index: 2; }
-.herd-banner { inset: 0; width: 100%; height: 100%; }
-.herd-page { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 1000; }
-@media (max-width: 520px) { .stage { height: 180px; } .stage::after { height: 36px; } }
-
-.stage.sea {
-  background:
-    radial-gradient(rgba(255,255,255,.3) 2px, transparent 2.5px) 10px 0 / 83px 61px,
-    linear-gradient(var(--sea-top), var(--sea-bot));
-}
-.stage.sea::after { background: var(--sand); border-top-color: var(--sand-edge); box-shadow: inset 0 8px 0 rgba(0,0,0,.12); }
-.rare-tag {
-  font-family: var(--font-display); font-size: 10px; line-height: 1.7; text-align: center;
-  color: var(--gold); background: rgba(10,10,20,.82); border: 2px solid var(--gold);
-  padding: 8px 10px; pointer-events: none; max-width: calc(100% - 24px);
-}
-.rare-tag.in-stage { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 3; }
-.rare-tag.in-page { position: fixed; top: max(12px, env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); z-index: 1001; }
-
-/* Controls */
-.controls { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
-.controls > div { min-width: 0; }
-fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
-legend, .lbl { font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding: 0; margin-bottom: 8px; }
-.seg { display: flex; flex-wrap: wrap; gap: 6px; }
-.seg input { position: absolute; opacity: 0; pointer-events: none; }
-.seg label {
-  border: 2px solid var(--line); background: var(--surface); padding: 6px 12px;
-  cursor: pointer; font-size: 14px; font-weight: 500;
-}
-.seg input:checked + label { border-color: var(--fg); background: var(--fg); color: var(--bg); }
-.seg input:focus-visible + label { outline: 3px solid var(--focus); outline-offset: 2px; }
-.check { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; margin-bottom: 8px; }
-.check input { margin-top: 4px; accent-color: var(--accent); width: 16px; height: 16px; }
-.note { font-size: 14px; color: var(--muted); margin: 0; padding: 10px 12px; border: 2px dashed var(--line); }
-
-button.go {
-  font-family: var(--font-display); font-size: 12px; line-height: 1.4; letter-spacing: .02em;
-  background: var(--accent); color: var(--accent-fg);
-  border: 3px solid var(--fg); padding: 12px 16px; cursor: pointer;
-  box-shadow: 0 5px 0 var(--fg); transform: translateY(0);
-}
-button.go:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--fg); }
-.row { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
-
-/* Cast legend */
-.cast { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: flex-end; padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); }
-.cast figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.cast figcaption { font-size: 12px; color: var(--muted); }
-.cast canvas { image-rendering: pixelated; }
-
-/* Mock lesson */
-article { background: var(--surface); border: 1px solid var(--line); padding: 20px; display: flex; flex-direction: column; gap: 12px; }
-article h2 { margin: 0; font-size: 20px; line-height: 1.3; text-wrap: balance; }
-article p { margin: 0; max-width: 65ch; }
-.tag { font-size: 12px; color: var(--muted); }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    background: transparent; overflow: hidden;
+  }
+  .stage {
+    position: relative; width: 100%; height: 100%; min-height: 170px; overflow: hidden;
+    border: 3px solid var(--fg);
+    background:
+      radial-gradient(var(--star) 1px, transparent 1.5px) 0 0 / 97px 71px,
+      radial-gradient(var(--star) 1px, transparent 1.5px) 40px 30px / 131px 89px,
+      linear-gradient(var(--sky-top), var(--sky-bot));
+    image-rendering: pixelated;
+    cursor: pointer;
+  }
+  .stage::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 44px;
+    background: var(--ground); border-top: 6px solid var(--ground-edge);
+    box-shadow: inset 0 8px 0 rgba(0,0,0,.18);
+  }
+  .stage.sea {
+    background:
+      radial-gradient(rgba(255,255,255,.3) 2px, transparent 2.5px) 10px 0 / 83px 61px,
+      linear-gradient(var(--sea-top), var(--sea-bot));
+  }
+  .stage.sea::after {
+    background: var(--sand); border-top-color: var(--sand-edge);
+    box-shadow: inset 0 8px 0 rgba(0,0,0,.12);
+  }
+  .herd {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    pointer-events: none; image-rendering: pixelated; z-index: 2;
+  }
+  .rare-tag {
+    position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 3;
+    font-family: var(--font-display); font-size: 9px; line-height: 1.6; text-align: center;
+    color: var(--gold); background: rgba(10,10,20,.84); border: 2px solid var(--gold);
+    padding: 7px 10px; pointer-events: none; max-width: calc(100% - 24px);
+  }
+  .replay-btn {
+    position: absolute; bottom: 10px; right: 10px; z-index: 4;
+    font-family: var(--font-display); font-size: 9px; line-height: 1;
+    color: #ffffff; background: rgba(15, 22, 19, 0.85);
+    border: 2px solid #ffffff; padding: 7px 10px; cursor: pointer;
+    box-shadow: 0 3px 0 rgba(0,0,0,.45);
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.1s ease;
+  }
+  .replay-btn.visible {
+    opacity: 1; pointer-events: auto;
+  }
+  .replay-btn:hover { background: rgba(27, 107, 69, 0.95); }
+  .replay-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,.45); }
+  .replay-btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  @media (max-width: 520px) {
+    .stage::after { height: 36px; }
+    .rare-tag { font-size: 8px; padding: 6px 8px; }
+  }
 </style>
-
-<div class="wrap">
-  <header>
-    <p class="course">Conservation genetics · prototype</p>
-    <h1>Stampede test</h1>
-  </header>
-
-  <div class="stage" id="stage" role="img" aria-label="Night sky and grass strip where the animal herd runs"></div>
-
-  <div class="row">
-    <button class="go" id="run" type="button">Run the stampede</button>
-    <span class="tag" id="status" aria-live="polite"></span>
-  </div>
-
-  <div class="controls">
-    <fieldset>
-      <legend>Where it runs</legend>
-      <div class="seg">
-        <input type="radio" name="mode" id="mode-banner" value="banner" checked><label for="mode-banner">Banner strip</label>
-        <input type="radio" name="mode" id="mode-page" value="page"><label for="mode-page">Whole page</label>
-      </div>
-    </fieldset>
-    <fieldset>
-      <legend>Herd size</legend>
-      <div class="seg">
-        <input type="radio" name="size" id="size-s" value="8"><label for="size-s">Small</label>
-        <input type="radio" name="size" id="size-m" value="16" checked><label for="size-m">Medium</label>
-        <input type="radio" name="size" id="size-l" value="30"><label for="size-l">Big</label>
-      </div>
-    </fieldset>
-    <fieldset>
-      <legend>Habitat</legend>
-      <div class="seg">
-        <input type="radio" name="habitat" id="hab-r" value="random" checked><label for="hab-r">Random</label>
-        <input type="radio" name="habitat" id="hab-l" value="land"><label for="hab-l">Land</label>
-        <input type="radio" name="habitat" id="hab-s" value="sea"><label for="hab-s">Sea</label>
-      </div>
-    </fieldset>
-    <fieldset>
-      <legend>Rare visitor</legend>
-      <div class="seg">
-        <input type="radio" name="rare" id="rare-s" value="0.2" checked><label for="rare-s">Sometimes (20%)</label>
-        <input type="radio" name="rare" id="rare-a" value="1"><label for="rare-a">Always</label>
-        <input type="radio" name="rare" id="rare-n" value="0"><label for="rare-n">Never</label>
-      </div>
-    </fieldset>
-    <div>
-      <div class="lbl">Options</div>
-      <label class="check" for="auto"><input type="checkbox" id="auto" checked>Play once when the page loads</label>
-      <label class="check" for="respect"><input type="checkbox" id="respect" checked>Respect the reduced-motion setting</label>
-    </div>
-  </div>
-  <p class="note" id="rm-note" hidden>Your device asks for reduced motion. With the box ticked, the herd shows as a still line-up that fades. Untick it to preview the full run.</p>
-
-  <div class="cast" aria-label="The herd">
-    <figure data-t="bat"><figcaption>Bat</figcaption></figure>
-    <figure data-t="frog"><figcaption>Frog</figcaption></figure>
-    <figure data-t="tortoise"><figcaption>Gopher tortoise</figcaption></figure>
-    <figure data-t="panther"><figcaption>Florida panther</figcaption></figure>
-    <figure data-t="ferret"><figcaption>Black-footed ferret</figcaption></figure>
-    <figure data-t="fish"><figcaption>Reef fish</figcaption></figure>
-    <figure data-t="shark"><figcaption>Shark</figcaption></figure>
-    <figure data-t="turtle"><figcaption>Sea turtle</figcaption></figure>
-    <figure data-t="jelly"><figcaption>Jellyfish</figcaption></figure>
-    <figure data-t="kakapo"><figcaption>Kakapo (rare)</figcaption></figure>
-    <figure data-t="vaquita"><figcaption>Vaquita (rare)</figcaption></figure>
-  </div>
-
-  <article>
-    <span class="tag">Example lesson page</span>
-    <h2>Genetic rescue of the Florida panther</h2>
-    <p>In 1995, eight female Texas pumas were released into south Florida, where fewer than 30 panthers remained and inbreeding had caused heart defects and poor sperm quality. Kittens born to the new lines survived at higher rates.</p>
-    <p>Read the case, then answer the check-in question on the next page.</p>
-    <div class="row"><button class="go" id="done" type="button">Mark as done</button></div>
-  </article>
+</head>
+<body>
+<div class="stage" id="stage" role="img" aria-label="Animal stampede banner. Click replay to watch again.">
+  <button class="replay-btn" id="replay" type="button" aria-label="Replay stampede animation">&#8635; Replay</button>
 </div>
 
 <script>
 (function () {
+  var CONFIG = {
+    size: 18,
+    habitat: 'random',
+    rareChance: 0.25,
+    respectReducedMotion: true
+  };
+
   var SPR = {
+    /* --- COMMON LAND --- */
     bat: { pal: { X: '#b79cf2', R: '#ff6b6b' }, fly: true, cross: [2.6, 3.4], delay: 1.8, fps: 7,
       f: [
         ['X...X..X...X','XX..XXXX..XX','XXX.XRRX.XXX','XXXXXXXXXXXX','.XXX.XX.XXX.','..X..XX..X..'],
@@ -218,9 +110,9 @@ article p { margin: 0; max-width: 65ch; }
       ] },
     tortoise: { pal: { D: '#7a5530', S: '#d1a85f', G: '#8a9a45', K: '#111111' }, cross: [4.2, 5.0], delay: 1.0, fps: 5,
       f: [
-        ['......DDDD......','....DDSDDSDD....','...DDSDDSDDSDD..','..DDDDDDDDDDD.HH','..DDDDDDDDDDD.HK','...SSSSSSSSSS...','...GG.....GG....'],
-        ['......DDDD......','....DDSDDSDD....','...DDSDDSDDSDD..','..DDDDDDDDDDD.HH','..DDDDDDDDDDD.HK','...SSSSSSSSSS...','....GG...GG.....']
-      ].map(function (fr) { return fr.map(function (r) { return r.replace(/H/g, 'G'); }); }) },
+        ['......DDDD......','....DDSDDSDD....','...DDSDDSDDSDD..','..DDDDDDDDDDD.GG','..DDDDDDDDDDD.GK','...SSSSSSSSSS...','...GG.....GG....'],
+        ['......DDDD......','....DDSDDSDD....','...DDSDDSDDSDD..','..DDDDDDDDDDD.GG','..DDDDDDDDDDD.GK','...SSSSSSSSSS...','....GG...GG.....']
+      ] },
     panther: { pal: { P: '#e0a85c', K: '#111111' }, cross: [2.0, 2.6], delay: 1.8, fps: 11,
       f: [
         ['.............P.P','P.PPPPPPPPPPPPPP','.PPPPPPPPPPPPKPP','..PPPPPPPPPPPPP.','..PP..PP..PP..PP','..P...P...P...P.'],
@@ -230,41 +122,126 @@ article p { margin: 0; max-width: 65ch; }
       f: [
         ['..............FF','FFFFFFFFFFFFFMKM','TTFFFFFFFFFFFFF.','..FFFFFFFFFFFF..','..M.M......M.M..'],
         ['..............FF','FFFFFFFFFFFFFMKM','TTFFFFFFFFFFFFF.','..FFFFFFFFFFFF..','...MM......MM...']
+      ] },
+    fox: { pal: { O: '#e36b2c', W: '#f4efe6', D: '#2a1d17', K: '#111111' }, cross: [2.1, 2.8], delay: 1.8, fps: 10,
+      f: [
+        ['...........O.O..','WW.OOOOOOOOOOKD.','WOOOOOOOOOOOOOO.','..OOOOOOOOOOOO..','..D..D....D..D..','..D..D....D..D..'],
+        ['...........O.O..','WW.OOOOOOOOOOKD.','WOOOOOOOOOOOOOO.','..OOOOOOOOOOOO..','.D....D..D....D.','.D....D..D....D.']
+      ] },
+    owl: { pal: { B: '#9c7450', L: '#d6bc98', Y: '#ffd24a', K: '#111111' }, fly: true, cross: [3.0, 3.9], delay: 1.8, fps: 5,
+      f: [
+        ['B...B.BB.B...B','BB.BBYKYKBB.BB','BBBBBBBBBBBBBB','.BBBLLLLLLBBB.','..BBLLLLLLBB..','...B..BB..B...'],
+        ['....B.BB.B....','...BBYKYKBB...','..BBBBBBBBBB..','.BBBLLLLLLBBB.','BBBBLLLLLLBBBB','B..B..BB..B..B']
+      ] },
+    deer: { pal: { C: '#a86b3f', T: '#e8d1b5', D: '#5e3c23', K: '#111111' }, cross: [2.2, 2.9], delay: 1.7, fps: 10,
+      f: [
+        ['............D.D.','...........DD.DD','...........CCKCC','TCCCCCCCCCCCC...','.CCCCCCCCCCC....','..C..C...C..C...','..D..D...D..D...'],
+        ['............D.D.','...........DD.DD','...........CCKCC','TCCCCCCCCCCCC...','.CCCCCCCCCCC....','.C....C.C....C..','.D....D.D....D..']
+      ] },
+    monarch: { pal: { O: '#ff8c1a', K: '#1a1412', W: '#ffffff' }, fly: true, cross: [3.4, 4.4], delay: 2.0, fps: 9,
+      f: [
+        ['.KKK..KKK.','KOOOKKOOOK','KOWOKKOWOK','.KKKKKKK..','..K.KK.K..'],
+        ['..K....K..','.KOOKKOOK.','KKWKKKKWKK','.KOO..OOK.','...K..K...']
+      ] },
+
+    /* --- COMMON SEA --- */
+    fish: { pal: { O: '#ff9b3d', K: '#111111' }, swim: true, cross: [2.2, 3.0], delay: 1.8, fps: 8, bobA: 8, bobF: 3,
+      f: [
+        ['....OOO...','O..OOOOOO.','OOOOOOOKOO','O..OOOOOO.','....OOO...'],
+        ['....OOO...','.O.OOOOOO.','OOOOOOOKOO','.O.OOOOOO.','....OOO...']
+      ] },
+    shark: { pal: { H: '#7f93a8', W: '#e3ebf2', K: '#111111' }, swim: true, cross: [2.4, 3.0], delay: 1.8, fps: 5, bobA: 5, bobF: 2,
+      f: [
+        ['......HH........','.H....HHH.......','HH..HHHHHHHHHHH.','HHHHHHHHHHHHKHHH','.H.WWWWWWWWWWWH.','.....HH.........'],
+        ['......HH........','H.....HHH.......','.HH.HHHHHHHHHHH.','HHHHHHHHHHHHKHHH','..HWWWWWWWWWWWH.','.....HH.........']
+      ] },
+    turtle: { pal: { D: '#2f7a55', S: '#9ad18b', G: '#6fae5e', K: '#111111' }, swim: true, cross: [3.8, 4.6], delay: 1.4, fps: 3, bobA: 7, bobF: 1.8,
+      f: [
+        ['......DDDD......','..G.DDSDDSDD..G.','...DDSDDSDDSDD..','..DDDDDDDDDDD.GG','..DDDDDDDDDDD.GK','...SSSSSSSSSS...','................'],
+        ['......DDDD......','....DDSDDSDD....','...DDSDDSDDSDD..','..DDDDDDDDDDD.GG','..DDDDDDDDDDD.GK','...SSSSSSSSSS...','.GG.......GG....']
+      ] },
+    jelly: { pal: { J: '#f2a6e8', W: '#ffffff', T: '#d98fd0' }, swim: true, cross: [4.5, 5.5], delay: 1.8, fps: 2.5, bobA: 16, bobF: 2,
+      f: [
+        ['...JJJJ...','..JJJJJJ..','.JWJJJJJJ.','.JJJJJJJJ.','..T.T.T.T.','.T.T.T.T..','..T.T.T.T.'],
+        ['...JJJJ...','.JJJJJJJJ.','.JWJJJJJJ.','..JJJJJJ..','.T.T.T.T..','..T.T.T.T.','.T.T.T.T..']
+      ] },
+    ray: { pal: { B: '#4e6f8c', L: '#a9c7de', K: '#111111' }, swim: true, cross: [2.8, 3.6], delay: 1.8, fps: 5, bobA: 10, bobF: 2.2,
+      f: [
+        ['........BB......','......BBBBB.....','BBBBBBBBBBBBKBB.','....LLLLLLLLLLL.','......BBBB......','........BB......'],
+        ['.......BB.......','.....BBBBB......','BBBBBBBBBBBBKBB.','...LLLLLLLLLLLL.','.....BBBB.......','.......BB.......']
+      ] },
+    seahorse: { pal: { Y: '#f2c14e', O: '#d9822b', K: '#111111' }, swim: true, cross: [4.2, 5.2], delay: 1.8, fps: 5, bobA: 12, bobF: 2.5,
+      f: [
+        ['..YY..','.YYKY.','..YYYO','.YYYY.','.OYY..','..YY..','..Y.Y.','...Y..'],
+        ['..YY..','.YYKY.','..YYYO','OYYYY.','.OYY..','..YY..','...Y..','..Y...']
+      ] },
+    crab: { pal: { R: '#d94e3b', L: '#f28b79', K: '#111111' }, cross: [3.6, 4.5], delay: 1.4, fps: 8,
+      f: [
+        ['.R......R.','R.RRRRRR.R','.RRKRRKRR.','.RRRRRRRR.','R.L.RR.L.R','R..L..L..R'],
+        ['R........R','.RRRRRRRR.','.RRKRRKRR.','.RRRRRRRR.','.L.R..R.L.','.L..RR..L.']
+      ] },
+
+    /* --- RARE VISITORS --- */
+    kakapo: {
+      rare: true, hab: 'land',
+      label: '★ Rare visitor: kakapo (critically endangered)',
+      pal: { G: '#8fb04a', L: '#cfe27a', Y: '#d8d56a', B: '#f0d9a8', K: '#111111' }, cross: [4.4, 5.0], delay: 1.2, fps: 6,
+      f: [
+        ['.......GGGG...','......GGGGGG..','......GGLLKBB.','...GGGGGGLLBB.','..GGGGGGGGGG..','.GGGGGYYGGGGG.','.GGGGYYYYGGGG.','..GGGYYYYGGG..','...GGGGGGGG...','....BB..BB....'],
+        ['.......GGGG...','......GGGGGG..','......GGLLKBB.','...GGGGGGLLBB.','..GGGGGGGGGG..','.GGGGGYYGGGGG.','.GGGGYYYYGGGG.','..GGGYYYYGGG..','...GGGGGGGG...','...BB....BB...']
+      ] },
+    axolotl: {
+      rare: true, hab: 'land',
+      label: '★ Rare visitor: axolotl (critically endangered)',
+      pal: { P: '#f7b2c4', G: '#e0577c', L: '#fde2ea', K: '#111111' }, cross: [3.8, 4.6], delay: 1.2, fps: 7,
+      f: [
+        ['..........G.G.G.','...PPPPPPPPPPLPP','PPLPPPPPPPPPPKPP','..PPPPPPPPPPLPP.','...P..P..P..P...'],
+        ['..........G.G.G.','...PPPPPPPPPPLPP','PPLPPPPPPPPPPKPP','..PPPPPPPPPPLPP.','..P..P...P..P...']
+      ] },
+    redpanda: {
+      rare: true, hab: 'land',
+      label: '★ Rare visitor: red panda (endangered)',
+      pal: { R: '#c9562c', D: '#382218', W: '#f7f3eb', K: '#111111' }, cross: [2.8, 3.5], delay: 1.2, fps: 9,
+      f: [
+        ['............W.W.','RD.RD.RRRRRRRRW.','RRDRRRRRRRRRWKWW','..RRRRRRRRRRRR..','..D..D....D..D..'],
+        ['............W.W.','RD.RD.RRRRRRRRW.','RRDRRRRRRRRRWKWW','..RRRRRRRRRRRR..','.D....D..D....D.']
+      ] },
+    vaquita: {
+      rare: true, hab: 'sea',
+      label: '★ Rare visitor: vaquita (critically endangered)',
+      pal: { V: '#9fb0c4', W: '#e6edf4', N: '#3a4656', K: '#111111' }, swim: true, cross: [4.4, 5.0], delay: 1.2, fps: 5, bobA: 5, bobF: 2,
+      f: [
+        ['........V.......','.......VVV......','V.VVVVVVVVVVVVV.','VVVVVVVVVVVVNKVV','.VWWWWWWWWWWWWV.','V...VV..........'],
+        ['........V.......','.......VVV......','.VVVVVVVVVVVVVV.','VVVVVVVVVVVVNKVV','.VWWWWWWWWWWWWV.','..V..VV.........']
+      ] },
+    sawfish: {
+      rare: true, hab: 'sea',
+      label: '★ Rare visitor: smalltooth sawfish (critically endangered)',
+      pal: { S: '#8f9b7e', W: '#e3e8d8', T: '#ffffff', K: '#111111' }, swim: true, cross: [3.2, 4.0], delay: 1.2, fps: 6, bobA: 4, bobF: 1.8,
+      f: [
+        ['....SS.................','.S..SSS...........T.T.T','SS.SSSSSSSSSSSSSSSTTTTT','SSSSSSSSSSSSSSKSSST.T.T','..SWWWWWWWWWWWWW.......','....SS.................'],
+        ['....SS.................','S...SSS...........T.T.T','.SS.SSSSSSSSSSSSSSTTTTT','SSSSSSSSSSSSSSKSSST.T.T','..SWWWWWWWWWWWWW.......','....SS.................']
+      ] },
+    manatee: {
+      rare: true, hab: 'sea',
+      label: '★ Rare visitor: Florida manatee (vulnerable)',
+      pal: { M: '#7c878c', L: '#b0b9bd', K: '#111111' }, swim: true, cross: [4.6, 5.4], delay: 1.2, fps: 3, bobA: 6, bobF: 1.5,
+      f: [
+        ['...MMMMMMMMM....','.MMMMMMMMMMMMMM.','MMMMMMMMMMMMMKMM','MMMMMMMMMMMMMMMM','.LLLLLLMMLLLL...','..M...MM...M....'],
+        ['...MMMMMMMMM....','.MMMMMMMMMMMMMM.','MMMMMMMMMMMMMKMM','MMMMMMMMMMMMMMMM','.LLLLLLMMLLLL...','...M..MM..M.....']
       ] }
   };
-  SPR.fish = { pal: { O: '#ff9b3d', K: '#111111' }, swim: true, cross: [2.2, 3.0], delay: 1.8, fps: 8, bobA: 8, bobF: 3,
-    f: [
-      ['....OOO...','O..OOOOOO.','OOOOOOOKOO','O..OOOOOO.','....OOO...'],
-      ['....OOO...','.O.OOOOOO.','OOOOOOOKOO','.O.OOOOOO.','....OOO...']
-    ] };
-  SPR.shark = { pal: { H: '#7f93a8', W: '#e3ebf2', K: '#111111' }, swim: true, cross: [2.4, 3.0], delay: 1.8, fps: 5, bobA: 5, bobF: 2,
-    f: [
-      ['......HH........','.H....HHH.......','HH..HHHHHHHHHHH.','HHHHHHHHHHHHKHHH','.H.WWWWWWWWWWWH.','.....HH.........'],
-      ['......HH........','H.....HHH.......','.HH.HHHHHHHHHHH.','HHHHHHHHHHHHKHHH','..HWWWWWWWWWWWH.','.....HH.........']
-    ] };
-  SPR.turtle = { pal: { D: '#2f7a55', S: '#9ad18b', G: '#6fae5e', K: '#111111' }, swim: true, cross: [3.8, 4.6], delay: 1.4, fps: 3, bobA: 7, bobF: 1.8,
-    f: [
-      ['......DDDD......','..G.DDSDDSDD..G.','...DDSDDSDDSDD..','..DDDDDDDDDDD.GG','..DDDDDDDDDDD.GK','...SSSSSSSSSS...','................'],
-      ['......DDDD......','....DDSDDSDD....','...DDSDDSDDSDD..','..DDDDDDDDDDD.GG','..DDDDDDDDDDD.GK','...SSSSSSSSSS...','.GG.......GG....']
-    ] };
-  SPR.jelly = { pal: { J: '#f2a6e8', W: '#ffffff', T: '#d98fd0' }, swim: true, cross: [4.5, 5.5], delay: 1.8, fps: 2.5, bobA: 16, bobF: 2,
-    f: [
-      ['...JJJJ...','..JJJJJJ..','.JWJJJJJJ.','.JJJJJJJJ.','..T.T.T.T.','.T.T.T.T..','..T.T.T.T.'],
-      ['...JJJJ...','.JJJJJJJJ.','.JWJJJJJJ.','..JJJJJJ..','.T.T.T.T..','..T.T.T.T.','.T.T.T.T..']
-    ] };
-  SPR.kakapo = { pal: { G: '#8fb04a', L: '#cfe27a', Y: '#d8d56a', B: '#f0d9a8', K: '#111111' }, cross: [4.4, 5.0], delay: 1.2, fps: 6,
-    f: [
-      ['.......GGGG...','......GGGGGG..','......GGLLKBB.','...GGGGGGLLBB.','..GGGGGGGGGG..','.GGGGGYYGGGGG.','.GGGGYYYYGGGG.','..GGGYYYYGGG..','...GGGGGGGG...','....BB..BB....'],
-      ['.......GGGG...','......GGGGGG..','......GGLLKBB.','...GGGGGGLLBB.','..GGGGGGGGGG..','.GGGGGYYGGGGG.','.GGGGYYYYGGGG.','..GGGYYYYGGG..','...GGGGGGGG...','...BB....BB...']
-    ] };
-  SPR.vaquita = { pal: { V: '#9fb0c4', W: '#e6edf4', N: '#3a4656', K: '#111111' }, swim: true, cross: [4.4, 5.0], delay: 1.2, fps: 5, bobA: 5, bobF: 2,
-    f: [
-      ['........V.......','.......VVV......','V.VVVVVVVVVVVVV.','VVVVVVVVVVVVNKVV','.VWWWWWWWWWWWWV.','V...VV..........'],
-      ['........V.......','.......VVV......','.VVVVVVVVVVVVVV.','VVVVVVVVVVVVNKVV','.VWWWWWWWWWWWWV.','..V..VV.........']
-    ] };
-  var LAND = ['panther', 'bat', 'frog', 'ferret', 'tortoise', 'bat', 'frog', 'panther', 'ferret', 'tortoise'];
-  var SEA = ['fish', 'shark', 'fish', 'turtle', 'jelly', 'fish', 'turtle', 'fish', 'jelly', 'shark'];
+
+  var LAND_COMMON = ['panther', 'bat', 'frog', 'ferret', 'tortoise', 'fox', 'owl', 'deer', 'monarch'];
+  var SEA_COMMON = ['fish', 'shark', 'turtle', 'jelly', 'ray', 'seahorse', 'crab'];
+  var LAND_RARE = ['kakapo', 'axolotl', 'redpanda'];
+  var SEA_RARE = ['vaquita', 'sawfish', 'manatee'];
+
   var cache = {};
+  var stage = document.getElementById('stage');
+  var replayBtn = document.getElementById('replay');
+  var running = false;
+  var mq = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   function sprite(type, frame, s) {
     var k = type + frame + '@' + s;
@@ -272,77 +249,77 @@ article p { margin: 0; max-width: 65ch; }
     var d = SPR[type], rows = d.f[frame], w = rows[0].length, h = rows.length;
     var c = document.createElement('canvas'); c.width = w * s; c.height = h * s;
     var g = c.getContext('2d');
-    for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) {
-      var ch = rows[y][x];
-      if (ch !== '.' && d.pal[ch]) { g.fillStyle = d.pal[ch]; g.fillRect(x * s, y * s, s, s); }
+    for (var y = 0; y < h; y++) {
+      for (var x = 0; x < w; x++) {
+        var ch = rows[y][x];
+        if (ch !== '.' && d.pal[ch]) { g.fillStyle = d.pal[ch]; g.fillRect(x * s, y * s, s, s); }
+      }
     }
     return (cache[k] = c);
   }
+
   function rnd(a, b) { return a + Math.random() * (b - a); }
-  function $(id) { return document.getElementById(id); }
-  function val(name) { return document.querySelector('input[name="' + name + '"]:checked').value; }
-
-  var stage = $('stage'), running = false, mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-  // legend
-  document.querySelectorAll('.cast figure').forEach(function (f) {
-    var c = sprite(f.getAttribute('data-t'), 0, 4), copy = document.createElement('canvas');
-    copy.width = c.width; copy.height = c.height; copy.getContext('2d').drawImage(c, 0, 0);
-    copy.setAttribute('aria-hidden', 'true');
-    f.insertBefore(copy, f.firstChild);
-  });
-  function syncNote() { $('rm-note').hidden = !mq.matches; }
-  syncNote();
-  if (mq.addEventListener) mq.addEventListener('change', syncNote);
+  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 
   function run() {
     if (running) return;
     running = true;
-    var page = val('mode') === 'page', still = mq.matches && $('respect').checked;
-    var host = page ? document.body : stage;
+    replayBtn.classList.remove('visible');
+
+    var still = mq.matches && CONFIG.respectReducedMotion;
     var cv = document.createElement('canvas');
-    cv.className = 'herd ' + (page ? 'herd-page' : 'herd-banner');
+    cv.className = 'herd';
     cv.setAttribute('aria-hidden', 'true');
-    host.appendChild(cv);
+    stage.appendChild(cv);
+
     var dpr = window.devicePixelRatio || 1;
-    var W = page ? window.innerWidth : stage.clientWidth;
-    var H = page ? window.innerHeight : stage.clientHeight;
+    var W = stage.clientWidth, H = stage.clientHeight;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     var g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
-    var ps = page ? (W < 600 ? 4 : 5) : (W < 500 ? 3 : 4), S = ps * dpr;
-    var n = parseInt(val('size'), 10);
-    var groundH = page ? 0 : (H <= 180 ? 36 : 44);
-    var lane = page ? Math.min(90, H * 0.12) : groundH - 12;
-    var floor = page ? H - 10 : H - 8;
+    var ps = W < 500 ? 3 : 4;
+    var groundH = H <= 180 ? 36 : 44, lane = groundH - 12, floor = H - 8;
 
-    var hab = val('habitat'); if (hab === 'random') hab = Math.random() < 0.5 ? 'land' : 'sea';
-    var sea = hab === 'sea', order = sea ? SEA : LAND;
+    var hab = CONFIG.habitat === 'random' ? (Math.random() < 0.5 ? 'land' : 'sea') : CONFIG.habitat;
+    var sea = hab === 'sea';
+    var pool = sea ? SEA_COMMON : LAND_COMMON;
+    var rarePool = sea ? SEA_RARE : LAND_RARE;
     stage.classList.toggle('sea', sea);
+
     var herd = [];
-    for (var i = 0; i < n; i++) {
-      var type = order[i % order.length], d = SPR[type], w = d.f[0][0].length, h = d.f[0].length;
+    for (var i = 0; i < CONFIG.size; i++) {
+      var type = pick(pool);
+      var d = SPR[type], w = d.f[0][0].length, h = d.f[0].length;
       var T = rnd(d.cross[0], d.cross[1]);
-      var a = { type: type, d: d, w: w * ps, h: h * ps, speed: W / T, delay: rnd(0, d.delay), phase: Math.random(), dust: 0, bottom: floor - Math.random() * lane };
-      if (d.fly) a.top = page ? rnd(H * 0.06, H * 0.5) : rnd(12, H - groundH - h * ps - 36);
-      if (d.swim) { var lo = page ? H * 0.08 : 14, hi = page ? H * 0.78 - h * ps : H - groundH - h * ps - 24; a.top = rnd(lo, Math.max(lo + 1, hi)); }
-      if (still) a.sx = (i + 0.5) / n * W - a.w / 2;
+      var a = {
+        type: type, d: d, w: w * ps, h: h * ps,
+        speed: W / T, delay: rnd(0, d.delay), phase: Math.random(),
+        dust: 0, bottom: floor - Math.random() * lane
+      };
+      if (d.fly) a.top = rnd(12, Math.max(13, H - groundH - h * ps - 36));
+      if (d.swim) { var hi = Math.max(15, H - groundH - h * ps - 24); a.top = rnd(14, hi); }
+      if (still) a.sx = (i + 0.5) / CONFIG.size * W - a.w / 2;
       herd.push(a);
     }
     herd.sort(function (p, q) { return ((p.d.fly || p.d.swim) ? 0 : p.bottom) - ((q.d.fly || q.d.swim) ? 0 : q.bottom); });
+
     var rare = null, tag = null;
-    if (Math.random() < parseFloat(val('rare'))) {
-      var rt = sea ? 'vaquita' : 'kakapo', rd = SPR[rt], rs = Math.round(ps * 1.5);
+    if (Math.random() < CONFIG.rareChance) {
+      var rt = pick(rarePool), rd = SPR[rt], rs = Math.round(ps * 1.45);
       var rw = rd.f[0][0].length * rs, rh = rd.f[0].length * rs;
-      rare = { type: rt, d: rd, rs: rs, rare: true, w: rw, h: rh, speed: W / rnd(rd.cross[0], rd.cross[1]), delay: rd.delay, phase: 0.3, dust: 0,
-        bottom: floor - lane * 0.4, top: page ? H * 0.38 : (H - groundH - rh) / 2 };
+      rare = {
+        type: rt, d: rd, rs: rs, rare: true, w: rw, h: rh,
+        speed: W / rnd(rd.cross[0], rd.cross[1]), delay: rd.delay, phase: 0.3, dust: 0,
+        bottom: floor - lane * 0.4, top: (H - groundH - rh) / 2
+      };
       if (still) rare.sx = W / 2 - rw / 2;
       herd.push(rare);
     }
+
     function showTag() {
       tag = document.createElement('div');
-      tag.className = 'rare-tag ' + (page ? 'in-page' : 'in-stage');
-      tag.textContent = sea ? '\u2605 Rare visitor: vaquita (critically endangered)' : '\u2605 Rare visitor: kakapo (critically endangered)';
-      host.appendChild(tag);
+      tag.className = 'rare-tag';
+      tag.textContent = rare.d.label;
+      stage.appendChild(tag);
     }
 
     var dust = [], t0 = performance.now(), last = t0;
@@ -350,9 +327,9 @@ article p { margin: 0; max-width: 65ch; }
       var t = (now - t0) / 1000, dt = Math.min(0.05, (now - last) / 1000); last = now;
       g.clearRect(0, 0, cv.width, cv.height);
       var alive = false;
+
       if (still) {
-        var al = t < 0.4 ? t / 0.4 : (t > 2.2 ? Math.max(0, 1 - (t - 2.2) / 0.5) : 1);
-        g.globalAlpha = al;
+        g.globalAlpha = t < 0.4 ? t / 0.4 : (t > 2.2 ? Math.max(0, 1 - (t - 2.2) / 0.5) : 1);
         if (rare && !tag) showTag();
         herd.forEach(function (a) {
           var y = (a.d.fly || a.d.swim) ? a.top : a.bottom - a.h;
@@ -370,32 +347,15 @@ article p { margin: 0; max-width: 65ch; }
           var x = -a.w + lt * a.speed;
           if (x < W) alive = true; else return;
           var fi, y;
-          if (a.d.fly) {
-            fi = Math.floor(lt * a.d.fps + a.phase * 2) % 2;
-            y = a.top + Math.sin(lt * 5 + a.phase * 6) * 8;
-          } else if (a.d.swim) {
-            fi = Math.floor(lt * a.d.fps + a.phase * 2) % 2;
-            y = a.top + Math.sin(lt * a.d.bobF + a.phase * 6) * a.d.bobA * (ps / 4);
-          } else if (a.d.hop) {
-            var u = (lt / 0.55 + a.phase) % 1;
-            fi = (u > 0.12 && u < 0.88) ? 1 : 0;
-            y = a.bottom - a.h - Math.sin(u * Math.PI) * 14 * (ps / 4);
-          } else {
-            fi = Math.floor(lt * a.d.fps + a.phase * 2) % 2;
-            y = a.bottom - a.h;
-          }
+          if (a.d.fly) { fi = Math.floor(lt * a.d.fps + a.phase * 2) % 2; y = a.top + Math.sin(lt * 5 + a.phase * 6) * 8; }
+          else if (a.d.swim) { fi = Math.floor(lt * a.d.fps + a.phase * 2) % 2; y = a.top + Math.sin(lt * a.d.bobF + a.phase * 6) * a.d.bobA * (ps / 4); }
+          else if (a.d.hop) { var u = (lt / 0.55 + a.phase) % 1; fi = (u > 0.12 && u < 0.88) ? 1 : 0; y = a.bottom - a.h - Math.sin(u * Math.PI) * 14 * (ps / 4); }
+          else { fi = Math.floor(lt * a.d.fps + a.phase * 2) % 2; y = a.bottom - a.h; }
           a.dust += dt;
           if (x > 0 && x < W) {
-            if (a.rare && a.dust > 0.05) {
-              a.dust = 0;
-              dust.push({ x: x + Math.random() * a.w, y: y + Math.random() * a.h, life: 0.7, max: 0.7, s: ps, c: '#ffd24a', up: 16 });
-            } else if (a.d.swim && !a.rare && a.dust > 0.3) {
-              a.dust = 0;
-              dust.push({ x: x + a.w - ps, y: y + a.h * 0.3, life: 0.9, max: 0.9, s: ps, c: '#cfeeff', up: 28 });
-            } else if (!a.d.fly && !a.d.swim && a.dust > 0.09) {
-              a.dust = 0;
-              dust.push({ x: x + 2, y: a.bottom - ps, life: 0.5, max: 0.5, s: ps * (Math.random() < .5 ? 1 : 2), c: '#d9c9a0', up: 10 });
-            }
+            if (a.rare && a.dust > 0.05) { a.dust = 0; dust.push({ x: x + Math.random() * a.w, y: y + Math.random() * a.h, life: 0.7, max: 0.7, s: ps, c: '#ffd24a', up: 16 }); }
+            else if (a.d.swim && !a.rare && a.dust > 0.3) { a.dust = 0; dust.push({ x: x + a.w - ps, y: y + a.h * 0.3, life: 0.9, max: 0.9, s: ps, c: '#cfeeff', up: 28 }); }
+            else if (!a.d.fly && !a.d.swim && a.dust > 0.09) { a.dust = 0; dust.push({ x: x + 2, y: a.bottom - ps, life: 0.5, max: 0.5, s: ps * (Math.random() < .5 ? 1 : 2), c: '#d9c9a0', up: 10 }); }
           }
           if (a.rare) { g.shadowColor = '#ffd24a'; g.shadowBlur = 16 * dpr; }
           g.drawImage(sprite(a.type, fi, Math.round((a.rs || ps) * dpr)), Math.round(x * dpr), Math.round(y * dpr));
@@ -411,20 +371,26 @@ article p { margin: 0; max-width: 65ch; }
         g.globalAlpha = 1;
         if (dust.length) alive = true;
       }
-      if (alive) { requestAnimationFrame(frame); }
-      else {
-        cv.remove(); if (tag) tag.remove(); running = false;
-        $('status').textContent = (sea ? 'Sea.' : 'Land.') + (rare ? (sea ? ' Rare visitor: vaquita, fewer than 20 left.' : ' Rare visitor: kakapo, fewer than 300 left.') : '');
+
+      if (alive) {
+        requestAnimationFrame(frame);
+      } else {
+        cv.remove();
+        if (tag) tag.remove();
+        running = false;
+        replayBtn.classList.add('visible');
       }
     }
-    $('status').textContent = (sea ? 'Sea · ' : 'Land · ') + (still ? 'showing the still version.' : 'running…');
     requestAnimationFrame(function (now) { t0 = last = now; frame(now); });
   }
 
-  $('run').addEventListener('click', run);
-  $('done').addEventListener('click', run);
-  window.addEventListener('load', function () { setTimeout(function () { if ($('auto').checked) run(); }, 500); });
+  replayBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    run();
+  });
+  stage.addEventListener('click', run);
+  window.addEventListener('load', function () { setTimeout(run, 400); });
 })();
 </script>
-
-</body></html>
+</body>
+</html>
